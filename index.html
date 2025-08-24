@@ -1,0 +1,440 @@
+‎<!DOCTYPE html>
+‎<html lang="en">
+‎<head>
+‎    <meta charset="UTF-8">
+‎    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+‎    <title>Go Traps</title>
+‎    <style>
+‎        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+‎
+‎        :root {
+‎            --bg-color: #1a1a2e;
+‎            --container-bg: #2d2d44;
+‎            --text-color: #ffffff;
+‎            --primary-color: #e94560;
+‎            --secondary-color: #f9d423;
+‎            --tertiary-color: #23d997;
+‎            --quaternary-color: #d63384;
+‎            --team-bg: #6a0dad;
+‎            --border-radius: 15px;
+‎        }
+‎
+‎        body {
+‎            font-family: 'Poppins', sans-serif;
+‎            background-color: var(--bg-color);
+‎            color: var(--text-color);
+‎            display: flex;
+‎            justify-content: center;
+‎            align-items: center;
+‎            min-height: 100vh;
+‎            margin: 0;
+‎            padding: 20px;
+‎            box-sizing: border-box;
+‎        }
+‎
+‎        .container {
+‎            width: 100%;
+‎            max-width: 400px;
+‎            background: linear-gradient(145deg, #3a3a5a, #2a2a3a);
+‎            border-radius: var(--border-radius);
+‎            padding: 25px;
+‎            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+‎            border: 2px solid rgba(255, 255, 255, 0.1);
+‎        }
+‎
+‎        .header {
+‎            text-align: center;
+‎            margin-bottom: 25px;
+‎        }
+‎
+‎        .header h1 {
+‎            font-size: 2.5em;
+‎            color: var(--secondary-color);
+‎            text-shadow: 0 0 10px var(--secondary-color);
+‎            margin: 0;
+‎        }
+‎
+‎        .team-badge {
+‎            background-color: var(--team-bg);
+‎            color: var(--text-color);
+‎            padding: 5px 15px;
+‎            border-radius: 20px;
+‎            font-weight: 600;
+‎            display: inline-block;
+‎            margin-top: 10px;
+‎            font-size: 0.9em;
+‎        }
+‎
+‎        .user-info {
+‎            text-align: center;
+‎            margin-bottom: 25px;
+‎            font-size: 1.1em;
+‎        }
+‎
+‎        .stats {
+‎            margin: 20px 0;
+‎            text-align: center;
+‎        }
+‎
+‎        .stats p {
+‎            margin: 8px 0;
+‎            font-size: 1.2em;
+‎        }
+‎
+‎        .stats span {
+‎            font-weight: 700;
+‎            color: var(--secondary-color);
+‎        }
+‎
+‎        .progress-circle {
+‎            position: relative;
+‎            width: 120px;
+‎            height: 120px;
+‎            border-radius: 50%;
+‎            background: conic-gradient(var(--secondary-color) 0deg, #444 0deg);
+‎            display: flex;
+‎            justify-content: center;
+‎            align-items: center;
+‎            margin: 25px auto;
+‎            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+‎        }
+‎
+‎        .progress-circle::before {
+‎            content: '';
+‎            position: absolute;
+‎            width: 100px;
+‎            height: 100px;
+‎            background: var(--container-bg);
+‎            border-radius: 50%;
+‎        }
+‎
+‎        .progress-text {
+‎            position: relative;
+‎            font-size: 1.8em;
+‎            font-weight: 700;
+‎            color: var(--secondary-color);
+‎        }
+‎        
+‎        #ad-container {
+‎            position: fixed;
+‎            top: 0;
+‎            left: 0;
+‎            width: 100%;
+‎            height: 100%;
+‎            background-color: rgba(0,0,0,0.8);
+‎            display: none;
+‎            justify-content: center;
+‎            align-items: center;
+‎            z-index: 1000;
+‎            flex-direction: column;
+‎        }
+‎        
+‎        #close-ad {
+‎            position: absolute;
+‎            top: 20px;
+‎            right: 20px;
+‎            background: white;
+‎            color: black;
+‎            border: none;
+‎            width: 30px;
+‎            height: 30px;
+‎            border-radius: 50%;
+‎            font-size: 1.2em;
+‎            cursor: pointer;
+‎        }
+‎
+‎        .actions {
+‎            display: flex;
+‎            flex-direction: column;
+‎            gap: 15px;
+‎        }
+‎
+‎        .btn {
+‎            padding: 15px;
+‎            border: none;
+‎            border-radius: var(--border-radius);
+‎            font-size: 1.1em;
+‎            font-weight: 600;
+‎            color: var(--text-color);
+‎            cursor: pointer;
+‎            transition: all 0.3s ease;
+‎            text-align: center;
+‎        }
+‎
+‎        .btn:hover {
+‎            transform: translateY(-3px);
+‎            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+‎        }
+‎        
+‎        .btn-refer { background: linear-gradient(45deg, #ff416c, #ff4b2b); }
+‎        .btn-watch { background: linear-gradient(45deg, #f9d423, #ff8c00); }
+‎        .btn-auto { background: linear-gradient(45deg, #23d997, #28b485); }
+‎        .btn-stop { background: linear-gradient(45deg, #d63384, #c71585); }
+‎        .btn-telegram { background: linear-gradient(45deg, #0088cc, #00a0e9); }
+‎        .btn-withdraw { background: linear-gradient(45deg, #6c5ce7, #a29bfe); margin-top: 15px; }
+‎
+‎        .modal {
+‎            position: fixed;
+‎            z-index: 1001;
+‎            left: 0;
+‎            top: 0;
+‎            width: 100%;
+‎            height: 100%;
+‎            background-color: rgba(0,0,0,0.6);
+‎            display: none;
+‎            justify-content: center;
+‎            align-items: center;
+‎        }
+‎
+‎        .modal-content {
+‎            background-color: var(--container-bg);
+‎            padding: 30px;
+‎            border-radius: var(--border-radius);
+‎            width: 90%;
+‎            max-width: 350px;
+‎            text-align: center;
+‎            box-shadow: 0 5px 25px rgba(0,0,0,0.4);
+‎        }
+‎
+‎        .modal-content h2 {
+‎            margin-top: 0;
+‎        }
+‎
+‎        .modal-content input {
+‎            width: 100%;
+‎            padding: 12px;
+‎            margin: 10px 0;
+‎            border-radius: 8px;
+‎            border: 1px solid #555;
+‎            background-color: #333;
+‎            color: white;
+‎            box-sizing: border-box;
+‎        }
+‎        
+‎        .modal-buttons {
+‎            display: flex;
+‎            gap: 10px;
+‎            margin-top: 20px;
+‎        }
+‎        .modal-btn {
+‎            flex: 1;
+‎            padding: 12px;
+‎            border: none;
+‎            border-radius: 8px;
+‎            cursor: pointer;
+‎            font-weight: 600;
+‎        }
+‎        #confirm-withdraw-btn {
+‎            background-color: var(--tertiary-color);
+‎            color: white;
+‎        }
+‎        #cancel-withdraw-btn {
+‎            background-color: #555;
+‎            color: white;
+‎        }
+‎    </style>
+‎</head>
+‎<body>
+‎
+‎    <div class="container">
+‎        <div class="header">
+‎            <h1>GO TRAPS</h1>
+‎            <div class="team-badge">Team Tonmoy</div>
+‎        </div>
+‎
+‎        <div class="user-info">
+‎            Welcome, <span id="username">@exampleUser</span>
+‎        </div>
+‎
+‎        <div class="stats">
+‎            <p>Watched Ads: <span id="watched-ads">0</span></p>
+‎            <p>Earned USDT: $<span id="earned-usdt">0.000</span></p>
+‎        </div>
+‎
+‎        <div class="progress-circle" id="progress-circle">
+‎            <div class="progress-text" id="progress-text">0%</div>
+‎        </div>
+‎        
+‎        <p style="text-align: center; margin-top: 10px;" id="daily-limit-text">Today's Ads Left: 350</p>
+‎
+‎        <div class="actions">
+‎            <button class="btn btn-refer">Refer Friend (Copy Link)</button>
+‎            <button class="btn btn-watch" id="watch-ad-btn">Watch Ad</button>
+‎            <button class="btn btn-auto">Auto Show Ads</button>
+‎            <button class="btn btn-stop">Stop Auto Ads</button>
+‎            <button class="btn btn-telegram">Join Telegram Bonus 0.05</button>
+‎            <button class="btn btn-withdraw" id="withdraw-btn">Withdraw</button>
+‎        </div>
+‎    </div>
+‎    
+‎    <div id="ad-container">
+‎        <button id="close-ad">X</button>
+‎        </div>
+‎
+‎    <div id="withdraw-modal" class="modal">
+‎        <div class="modal-content">
+‎            <h2>Withdraw USDT</h2>
+‎            <p>Minimum withdraw: $55.000 USDT</p>
+‎            <input type="number" id="withdraw-amount" placeholder="Enter Amount">
+‎            <input type="text" id="bkash-number" placeholder="Enter Bkash Number">
+‎            <div class="modal-buttons">
+‎                <button id="cancel-withdraw-btn" class="modal-btn">Cancel</button>
+‎                <button id="confirm-withdraw-btn" class="modal-btn">Confirm</button>
+‎            </div>
+‎        </div>
+‎    </div>
+‎
+‎   ‎<script src='//libtl.com/sdk.js' data-zone='9749597' data-sdk='show_9749597'></script>
+‎
+‎        document.addEventListener('DOMContentLoaded', () => {
+‎            const tg = window.Telegram.WebApp;
+‎            tg.ready();
+‎
+‎            // User-specific data (Needs backend)
+‎            let watchedAds = 0;
+‎            let earnedUSDT = 0.0;
+‎            let dailyAdsWatched = 0;
+‎            const DAILY_AD_LIMIT = 350;
+‎            const PER_AD_EARNING = 0.013;
+‎            const MIN_WITHDRAW_AMOUNT = 55.0;
+‎
+‎            // DOM Elements
+‎            const usernameEl = document.getElementById('username');
+‎            const watchedAdsEl = document.getElementById('watched-ads');
+‎            const earnedUsdtEl = document.getElementById('earned-usdt');
+‎            const watchAdBtn = document.getElementById('watch-ad-btn');
+‎            const withdrawBtn = document.getElementById('withdraw-btn');
+‎            const withdrawModal = document.getElementById('withdraw-modal');
+‎            const cancelWithdrawBtn = document.getElementById('cancel-withdraw-btn');
+‎            const confirmWithdrawBtn = document.getElementById('confirm-withdraw-btn');
+‎            const adContainer = document.getElementById('ad-container');
+‎            const closeAdBtn = document.getElementById('close-ad');
+‎            const dailyLimitText = document.getElementById('daily-limit-text');
+‎            const progressCircle = document.getElementById('progress-circle');
+‎            const progressText = document.getElementById('progress-text');
+‎
+‎            // Initialize display
+‎            if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+‎                usernameEl.textContent = `@${tg.initDataUnsafe.user.username}`;
+‎            }
+‎            updateDisplay();
+‎
+‎            function updateDisplay() {
+‎                watchedAdsEl.textContent = watchedAds;
+‎                earnedUsdtEl.textContent = earnedUSDT.toFixed(4);
+‎                dailyLimitText.textContent = `Today's Ads Left: ${DAILY_AD_LIMIT - dailyAdsWatched}`;
+‎                
+‎                const progress = Math.min((dailyAdsWatched / DAILY_AD_LIMIT) * 100, 100);
+‎                progressText.textContent = `${Math.round(progress)}%`;
+‎                progressCircle.style.background = `conic-gradient(var(--secondary-color) ${progress * 3.6}deg, #444 0deg)`;
+‎
+‎            }
+‎
+‎            watchAdBtn.addEventListener('click', () => {
+‎                if (dailyAdsWatched >= DAILY_AD_LIMIT) {
+‎                    alert("Today's ad limit reached. Come back tomorrow!");
+‎                    return;
+‎                }
+‎                
+‎                // Show the ad container
+‎                adContainer.style.display = 'flex';
+‎                
+‎                // *** এখানে আপনার Monetag এড কোড লোড করার লজিক যুক্ত করতে হবে ***
+‎                // উদাহরণস্বরূপ, আপনি স্ক্রিপ্টটি ডাইনামিকভাবে লোড করতে পারেন।
+‎                // নিচে একটি placeholder দেওয়া হলো।
+‎                console.log("9749597");
+‎
+‎                // সাধারণত, এড নেটওয়ার্কগুলো একটি কলব্যাক ফাংশন দেয় যা এড বন্ধ হলে কল হয়।
+‎                // যেহেতু আমাদের কাছে সেই ব্যবস্থা নেই, তাই আমরা একটি নির্দিষ্ট সময় পর এটি বন্ধ করব।
+‎                // অথবা ইউজার close বাটনে ক্লিক করলে বন্ধ হবে।
+‎            });
+‎
+‎            closeAdBtn.addEventListener('click', () => {
+‎                adContainer.style.display = 'none';
+‎                
+‎                // Assume ad was watched successfully
+‎                dailyAdsWatched++;
+‎                watchedAds++;
+‎                earnedUSDT += PER_AD_EARNING;
+‎                updateDisplay();
+‎                alert(`Ad watched! You earned $${PER_AD_EARNING.toFixed(4)} USDT.`);
+‎            });
+‎
+‎            withdrawBtn.addEventListener('click', () => {
+‎                if (earnedUSDT < MIN_WITHDRAW_AMOUNT) {
+‎                    alert(`You need at least $${MIN_WITHDRAW_AMOUNT.toFixed(3)} USDT to withdraw.`);
+‎                    return;
+‎                }
+‎                withdrawModal.style.display = 'flex';
+‎            });
+‎
+‎            cancelWithdrawBtn.addEventListener('click', () => {
+‎                withdrawModal.style.display = 'none';
+‎            });
+‎
+‎            confirmWithdrawBtn.addEventListener('click', () => {
+‎                const amount = parseFloat(document.getElementById('withdraw-amount').value);
+‎                const bkashNumber = document.getElementById('bkash-number').value;
+‎
+‎                if (isNaN(amount) || amount <= 0) {
+‎                    alert("Please enter a valid amount.");
+‎                    return;
+‎                }
+‎                if (amount > earnedUSDT) {
+‎                    alert("You cannot withdraw more than you have.");
+‎                    return;
+‎                }
+‎                if (amount < MIN_WITHDRAW_AMOUNT) {
+‎                    alert(`Minimum withdrawal amount is $${MIN_WITHDRAW_AMOUNT.toFixed(3)} USDT.`);
+‎                    return;
+‎                }
+‎                if (!bkashNumber || bkashNumber.length < 11) {
+‎                     alert("Please enter a valid Bkash number.");
+‎                    return;
+‎                }
+‎
+‎                // Backend-এ ডেটা পাঠানোর জন্য প্রস্তুত
+‎                const withdrawData = {
+‎                    userId: '7528362028', // আপনার দেওয়া ইউজার আইডি
+‎                    telegramUser: tg.initDataUnsafe.user,
+‎                    amount: amount,
+‎                    bkash: bkashNumber
+‎                };
+‎                
+‎                // *** গুরুত্বপূর্ণ: নিচের কোডটি ব্যাকএন্ডে রিকোয়েস্ট পাঠাবে ***
+‎                // এখানে একটি কাল্পনিক API এন্ডপয়েন্ট ব্যবহার করা হয়েছে।
+‎                // fetch('https://your-backend-api.com/withdraw', {
+‎                //     method: 'POST',
+‎                //     headers: { 'Content-Type': 'application/json' },
+‎                //     body: JSON.stringify(withdrawData)
+‎                // })
+‎                // .then(response => response.json())
+‎                // .then(data => {
+‎                //     if(data.success) {
+‎                //         earnedUSDT -= amount;
+‎                //         updateDisplay();
+‎                //         alert('Withdrawal request sent successfully!');
+‎                //         withdrawModal.style.display = 'none';
+‎                //     } else {
+‎                //         alert('Error: ' + data.message);
+‎                //     }
+‎                // })
+‎                // .catch(error => {
+‎                //     console.error('Withdrawal error:', error);
+‎                //     alert('An error occurred. Please try again.');
+‎                // });
+‎
+‎                // ব্যাকএন্ড ছাড়া সিমুলেশন এর জন্য:
+‎                console.log("Withdraw Request Data:", withdrawData);
+‎                earnedUSDT -= amount;
+‎                updateDisplay();
+‎                alert('Withdrawal request sent successfully!');
+‎                withdrawModal.style.display = 'none';
+‎
+‎            });
+‎
+‎        });
+‎    </script>
+‎</body>
+‎</html>
+‎
